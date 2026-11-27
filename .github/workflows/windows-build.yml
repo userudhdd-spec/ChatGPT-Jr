@@ -1,0 +1,36 @@
+name: Build ChatGPT Jr for Windows
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements-build.txt
+
+      - name: Compile application
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name ChatGPTJr --collect-all PySide6 app/main.py
+
+      - name: Copy configuration
+        run: Copy-Item app/config.json dist/config.json
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChatGPT-Jr-Windows
+          path: |
+            dist/ChatGPTJr.exe
+            dist/config.json
